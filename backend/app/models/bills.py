@@ -1,0 +1,205 @@
+"""Bills and everything recorded about reading and checking them."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Computed,
+    Date,
+    DateTime,
+    Index,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
+from sqlalchemy.dialects import mysql
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db import Base
+from app.models._common import (
+    BILL_STATUSES,
+    BILL_TYPES,
+    ID_TYPE,
+    MONEY,
+    PERCENT,
+    QUANTITY,
+    READERS,
+    check_in,
+    created_now,
+    fk,
+    pk,
+    shop_id_column,
+)
+
+# Model output can exceed the 64 KB limit of a MySQL TEXT column.
+LONG_TEXT = Text().with_variant(mysql.LONGTEXT(), "mysql")
+
+
+class Bill(Base):
+    """A purchase document uploaded by the user.
+
+    Duplicate protection (requirement 3.4): ``dup_key`` is 1 for every bill that is not
+    rejected and NULL for a rejected bill. The unique key covers shop, supplier (party),
+    normalised bill number, financial year and ``dup_key``. MySQL allows many NULLs in a
+    unique index, so rejected bills never block a re-upload, and a bill that has no
+    supplier or number yet (still processing) is not compared either.
+    """
+
+    __tablename__ = "bills"
+    __table_args__ = (
+        check_in("bills", "bill_type", BILL_TYPES),
+        check_in("bills", "status", BILL_STATUSES),
+        check_in("bills", "reader", READERS),
+        UniqueConstraint(
+            "shop_id",
+            "party_id",
+            "bill_number_norm",
+            "financial_year",
+            "dup_key",
+            name="uq_bills_duplicate_bill",
+        ),
+        # Requirement 3.5: indexes on shop (the column index on shop_id), date and status.
+        Index("ix_bills_shop_id_bill_date", "shop_id", "bill_date"),
+        Index("ix_bills_shop_id_status", "shop_id", "status"),
+        Index("ix_bills_shop_id_file_hash", "shop_id", "file_hash"),
+    )
+
+    id: Mapped[int] = pk()
+    shop_id: Mapped[int] = shop_id_column()
+    party_id: Mapped[int | None] = fk("parties.id")
+    bill_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="processing")
+    # A name the user chose for the bill. NULL shows as the supplier name, or "Bill #id" without one.
+    title: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # The shop name read from the bill. The linked party, once there is one, takes priority.
+    supplier_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    file_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    # How the bill came in: "camera" (a photo taken in the app) or "upload" (a file picked from the device).
+    source: Mapped[str] = mapped_column(String(8), nullable=False, server_default="upload")
+    # The saved picture of page 1, for an uploaded PDF. NULL for a photo, which is its own picture.
+    preview_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    file_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    reader: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    provider: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    bill_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    bill_number_norm: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    bill_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    financial_year: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    supplier_gstin: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    buyer_gstin: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    taxable_value: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    cgst: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    sgst: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    igst: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    round_off: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    total: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    bill_discount: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    other_charges: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    # Set when the bill is posted. Non-GST purchases never carry credit.
+    credit_eligible: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=false()
+    )
+    failure_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = created_now()
+    posted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Generated by MySQL, never written by the application.
+    dup_key: Mapped[int | None] = mapped_column(
+        SmallInteger,
+        Computed("IF(status = 'rejected', NULL, 1)", persisted=True),
+        nullable=True,
+    )
+
+
+class BillLine(Base):
+    __tablename__ = "bill_lines"
+
+    id: Mapped[int] = pk()
+    shop_id: Mapped[int] = shop_id_column()
+    bill_id: Mapped[int] = fk("bills.id", nullable=False, ondelete="CASCADE")
+    item_id: Mapped[int | None] = fk("items.id")
+    name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    hsn: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    quantity: Mapped[Decimal | None] = mapped_column(QUANTITY, nullable=True)
+    unit: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    rate: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    discount: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    amount: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    gst_rate: Mapped[Decimal | None] = mapped_column(PERCENT, nullable=True)
+    mrp: Mapped[Decimal | None] = mapped_column(MONEY, nullable=True)
+    expiry: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
+class CheckResult(Base):
+    """The outcome of one rules-engine check on one bill."""
+
+    __tablename__ = "check_results"
+
+    id: Mapped[int] = pk()
+    shop_id: Mapped[int] = shop_id_column()
+    bill_id: Mapped[int] = fk("bills.id", nullable=False, ondelete="CASCADE")
+    # "check" is a reserved word in MySQL. SQLAlchemy quotes it.
+    check: Mapped[str] = mapped_column("check", String(64), nullable=False)
+    passed: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
+    skipped: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
+    field: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reason_en: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reason_hi: Mapped[str | None] = mapped_column(Text, nullable=True)
+    detail_json: Mapped[Any | None] = mapped_column(JSON, nullable=True)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = pk()
+    shop_id: Mapped[int] = shop_id_column()
+    user_id: Mapped[int | None] = fk("users.id")
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    entity: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Points at a row in the table named by ``entity``, so there is no foreign key.
+    entity_id: Mapped[int | None] = mapped_column(ID_TYPE, nullable=True)
+    detail_json: Mapped[Any | None] = mapped_column(JSON, nullable=True)
+    at: Mapped[datetime] = created_now()
+
+
+class ModelCall(Base):
+    """One call to a model provider. There is no column for the API key."""
+
+    __tablename__ = "model_calls"
+
+    id: Mapped[int] = pk()
+    shop_id: Mapped[int] = shop_id_column()
+    bill_id: Mapped[int | None] = fk("bills.id")
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    model: Mapped[str] = mapped_column(String(100), nullable=False)
+    input_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    raw_output: Mapped[str | None] = mapped_column(LONG_TEXT, nullable=True)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    ok: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
+    at: Mapped[datetime] = created_now()
+
+
+class GstRate(Base):
+    """GST rate by category or HSN prefix and effective date.
+
+    Reference data shared by all shops, so there is no ``shop_id``. The migration creates
+    the table empty. The seed script fills it.
+    """
+
+    __tablename__ = "gst_rates"
+    __table_args__ = (Index("ix_gst_rates_hsn_prefix_effective_from", "hsn_prefix", "effective_from"),)
+
+    id: Mapped[int] = pk()
+    category: Mapped[str] = mapped_column(String(100), nullable=False)
+    hsn_prefix: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    rate: Mapped[Decimal] = mapped_column(PERCENT, nullable=False)
+    effective_from: Mapped[date] = mapped_column(Date, nullable=False)
+    effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)

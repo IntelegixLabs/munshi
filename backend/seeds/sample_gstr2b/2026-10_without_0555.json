@@ -1,0 +1,41 @@
+{
+  "data": {
+    "gstin": "36RUCPK1142D2ZQ",
+    "rtnprd": "102026",
+    "version": "1.0",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "36AAACS8577K2ZO",
+          "trdnm": "Sri Lakshmi Traders",
+          "inv": [
+            {
+              "inum": "SLT/2026/1187",
+              "dt": "08-10-2026",
+              "val": 5250.00,
+              "pos": "36",
+              "itms": [
+                {"num": 1, "itm_det": {"rt": 5, "txval": 5000.00, "iamt": 0.00, "camt": 125.00, "samt": 125.00}}
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "36AABCK5402M1ZB",
+          "trdnm": "Kumar Wholesale Mart",
+          "inv": [
+            {
+              "inum": "KWM-4521",
+              "dt": "15-10-2026",
+              "val": 11800.00,
+              "pos": "36",
+              "itms": [
+                {"num": 1, "itm_det": {"rt": 18, "txval": 10000.00, "iamt": 0.00, "camt": 900.00, "samt": 900.00}}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

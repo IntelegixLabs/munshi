@@ -1,0 +1,306 @@
+@import "tailwindcss";
+
+/*
+  Design tokens (Requirement 25.6).
+
+  Palette taken from the reference mobile UI:
+    leaf-400  #89C188  signature green (primary action, active state)
+    ink-900   #1E1E1E  near-black text and dark surfaces
+    cream     #F5F3EE  warm banner / highlight surface
+    canvas    #F5F6F4  page and input surface
+  The font stack is unchanged.
+*/
+@theme {
+  /* Brand green. 400 is the reference swatch; 600 and up are dark enough for text on white. */
+  --color-leaf-50: #F3F9F2;
+  --color-leaf-100: #E3F1E2;
+  --color-leaf-200: #C8E3C7;
+  --color-leaf-300: #A9D3A8;
+  --color-leaf-400: #89C188;
+  --color-leaf-500: #6DAE6D;
+  --color-leaf-600: #4E9250;
+  --color-leaf-700: #3C7440;
+  --color-leaf-800: #315C35;
+  --color-leaf-900: #274A2B;
+  --color-leaf-950: #132B17;
+
+  /* Warm neutrals. 900 is the reference near-black. */
+  --color-ink-50: #F7F8F6;
+  --color-ink-100: #F0F1EE;
+  --color-ink-200: #E3E5E0;
+  --color-ink-300: #CDD0C9;
+  --color-ink-400: #A1A49C;
+  --color-ink-500: #84877F;
+  --color-ink-600: #6B6E66;
+  --color-ink-700: #5A5D55;
+  --color-ink-800: #3E403B;
+  --color-ink-900: #1E1E1E;
+  --color-ink: #1E1E1E;
+
+  /* Surfaces */
+  --color-canvas: #F5F6F4;
+  --color-cream: #F5F3EE;
+  --color-cream-deep: #EBE6D8;
+
+  /* Accents used for icons, chips and charts */
+  --color-violet-100: #E8E4F8;
+  --color-violet-500: #6C5BC8;
+  --color-violet-600: #5846B5;
+  --color-ocean-100: #E1E7FA;
+  --color-ocean-500: #5B72D6;
+  --color-ocean-600: #4659BD;
+  --color-coral-100: #FBE6E0;
+  --color-coral-500: #E0674E;
+  --color-coral-600: #C4492F;
+  --color-gold-100: #FBF0D2;
+  --color-gold-400: #F2C45A;
+  --color-gold-600: #A87912;
+  --color-rose-500: #F0524F;
+
+  /* Neutral grays now follow the warm ink scale, so existing gray-* classes pick up the new look. */
+  --color-black: #1E1E1E;
+  --color-gray-50: var(--color-ink-50);
+  --color-gray-100: var(--color-ink-100);
+  --color-gray-200: var(--color-ink-200);
+  --color-gray-300: var(--color-ink-300);
+  --color-gray-400: var(--color-ink-400);
+  --color-gray-500: var(--color-ink-500);
+  --color-gray-600: var(--color-ink-600);
+  --color-gray-700: var(--color-ink-700);
+  --color-gray-800: var(--color-ink-800);
+  --color-gray-900: var(--color-ink-900);
+
+  /* Legacy names kept so nothing referencing them breaks. */
+  --color-paper: var(--color-cream);
+  --color-brand: var(--color-leaf-400);
+  --color-navy: var(--color-ink-900);
+  --color-sky: var(--color-ocean-500);
+  --color-sun: var(--color-gold-400);
+  --color-safe: var(--color-leaf-700);
+  --color-risk: var(--color-coral-600);
+
+  /*
+    Inter for body text, Plus Jakarta Sans for titles and big numbers (font-display).
+    Neither has Devanagari glyphs, so Hindi text falls through to Noto Sans Devanagari.
+  */
+  --font-sans: "Inter", "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+
+  --shadow-card: 0 1px 2px rgb(30 30 30 / 0.04), 0 8px 24px -8px rgb(30 30 30 / 0.1);
+  --shadow-float: 0 12px 32px -8px rgb(30 30 30 / 0.22);
+  --shadow-green: 0 8px 20px -6px rgb(109 174 109 / 0.55);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* "backwards", not "both": a transform left on the element after the animation would make it the
+     containing block for any position:fixed child. The end state equals the normal state anyway. */
+  --animate-rise: rise 0.55s var(--ease-out-soft) backwards;
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-pop: pop 0.4s var(--ease-spring) both;
+  --animate-sheet: sheet 0.45s var(--ease-out-soft) both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.2s ease-out infinite;
+  --animate-float: float 5s ease-in-out infinite;
+  /* Bottom sheet: 300 ms up, 200 ms down. The backdrop uses the same timings. */
+  --animate-sheet-up: sheet-up 0.3s var(--ease-out-soft) both;
+  --animate-sheet-down: sheet-down 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-backdrop-in: fade-in 0.3s ease-out both;
+  --animate-backdrop-out: fade-out 0.2s ease-in both;
+  --animate-ripple: ripple 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes sheet-down {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-6deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(4deg);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: 120% 0;
+    }
+    100% {
+      background-position: -120% 0;
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgb(137 193 136 / 0.55);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 14px rgb(137 193 136 / 0);
+    }
+  }
+  /* A circle grows from the tap point and fades out. Used by the Scan button. */
+  @keyframes ripple {
+    from {
+      transform: scale(0);
+      opacity: 0.45;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  /* Soft green diamonds around the phone column, as in the reference backdrop. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect x='46' y='46' width='28' height='28' rx='5' transform='rotate(45 60 60)' fill='%2389C188' fill-opacity='0.13'/%3E%3Crect x='6' y='6' width='12' height='12' rx='3' transform='rotate(45 12 12)' fill='%2389C188' fill-opacity='0.1'/%3E%3C/svg%3E");
+  }
+
+  /* Phone-width column. The white surface stays inside it; the page around it shows the backdrop. */
+  #root {
+    margin-inline: auto;
+    min-height: 100vh;
+    max-width: 28rem; /* same as Tailwind max-w-md */
+    background-color: #fff;
+  }
+
+  @media (min-width: 28rem) {
+    #root {
+      box-shadow: 0 0 60px -20px rgb(30 30 30 / 0.18);
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-leaf-700);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Large touch targets for primary actions (Requirement 25.7): at least 48 px. */
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-leaf-400 px-6 text-sm font-semibold text-ink shadow-green;
+    @apply transition duration-200 ease-out hover:bg-leaf-500 active:scale-[0.97] active:shadow-none;
+  }
+  .btn-primary:disabled {
+    @apply opacity-50 shadow-none active:scale-100;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-ink-200 bg-white px-6 text-sm font-semibold text-ink;
+    @apply transition duration-200 ease-out hover:bg-ink-50 active:scale-[0.97];
+  }
+  .btn-secondary:disabled {
+    @apply opacity-50 active:scale-100;
+  }
+  .field {
+    /* text-base (16px) on purpose: smaller text in an input makes iOS Safari zoom the page on focus. */
+    @apply min-h-12 rounded-2xl border border-transparent bg-canvas px-4 text-base font-normal text-ink placeholder:text-ink-500;
+    @apply transition duration-200 ease-out focus:border-leaf-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-leaf-400/25;
+  }
+  .card {
+    @apply rounded-3xl bg-white p-4 shadow-card;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-semibold text-ink-800;
+  }
+
+  /* Children fade up one after another. Set style={{ '--i': index }} on each child. */
+  .stagger > * {
+    animation: var(--animate-rise);
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+
+/* Respect the system setting: no motion for people who ask for none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

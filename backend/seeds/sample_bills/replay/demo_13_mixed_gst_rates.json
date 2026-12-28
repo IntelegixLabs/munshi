@@ -1,0 +1,66 @@
+{
+  "bill_type": "tax_invoice",
+  "supplier_name": "Om Sai Provisions",
+  "supplier_gstin": "10QLHFO3278C3ZJ",
+  "buyer_gstin": "36RUCPK1142D2ZQ",
+  "bill_number": "HAR/26-27/0613",
+  "bill_date": "2026-11-12",
+  "lines": [
+    {
+      "name": "Moong Dal",
+      "hsn": "0713",
+      "quantity": "10",
+      "unit": "kg",
+      "rate": "118.00",
+      "discount": null,
+      "amount": "1180.00",
+      "gst_rate": "5",
+      "mrp": null,
+      "expiry": null
+    },
+    {
+      "name": "Tea Powder",
+      "hsn": "0902",
+      "quantity": "8",
+      "unit": "kg",
+      "rate": "380.00",
+      "discount": null,
+      "amount": "3040.00",
+      "gst_rate": "5",
+      "mrp": null,
+      "expiry": null
+    },
+    {
+      "name": "Glucose Biscuit",
+      "hsn": "1905",
+      "quantity": "24",
+      "unit": "pkt",
+      "rate": "52.00",
+      "discount": null,
+      "amount": "1248.00",
+      "gst_rate": "18",
+      "mrp": null,
+      "expiry": null
+    },
+    {
+      "name": "Detergent Pwd",
+      "hsn": "3402",
+      "quantity": "12",
+      "unit": "pkt",
+      "rate": "96.00",
+      "discount": null,
+      "amount": "1152.00",
+      "gst_rate": "18",
+      "mrp": null,
+      "expiry": null
+    }
+  ],
+  "bill_discount": null,
+  "other_charges": null,
+  "taxable_value": "6620.00",
+  "cgst": null,
+  "sgst": null,
+  "igst": "643.00",
+  "round_off": "0.00",
+  "total": "7263.00"
+}

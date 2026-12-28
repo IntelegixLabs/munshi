@@ -1,0 +1,76 @@
+# Secrets — never commit the real environment files
+backend/.env
+frontend/.env
+.env
+.env.*
+!backend/.env.example
+!frontend/.env.example
+
+# Project tooling and build notes
+.kiro/
+.deepeval/
+backend/.deepeval/
+PROJECT_BUILD.md
+
+# ── Backend (Python) ──────────────────────────────────────────────────────────
+
+# Bytecode
+backend/**/__pycache__/
+backend/**/*.py[cod]
+backend/**/*.pyo
+
+# Virtual environments
+backend/.venv/
+backend/venv/
+backend/env/
+
+# Test and analysis caches
+backend/.pytest_cache/
+backend/.hypothesis/
+backend/.mypy_cache/
+backend/.ruff_cache/
+
+# Coverage reports
+backend/.coverage
+backend/.coverage.*
+backend/coverage.xml
+backend/htmlcov/
+
+# Build / packaging artifacts
+backend/dist/
+backend/build/
+backend/*.egg-info/
+
+# Local SQLite test databases
+backend/*.db
+backend/*.sqlite
+backend/*.sqlite3
+
+# Uploaded bill files (Docker volume in production)
+backend/data/
+backend/uploads/
+
+# ── Frontend (Node / Vite) ────────────────────────────────────────────────────
+
+frontend/node_modules/
+frontend/dist/
+frontend/dev-dist/
+frontend/.vite/
+frontend/.vitest-cache/
+frontend/*.local
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+
+# Local overrides should never be committed
+docker-compose.override.yml
+backend/docker-compose.override.yml
+
+# ── Editors and OS ────────────────────────────────────────────────────────────
+
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

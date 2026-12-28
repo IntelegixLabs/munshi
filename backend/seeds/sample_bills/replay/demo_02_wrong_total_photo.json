@@ -1,0 +1,66 @@
+{
+  "bill_type": "tax_invoice",
+  "supplier_name": "Om Sai Provisions",
+  "supplier_gstin": "10QLHFO3278C3ZJ",
+  "buyer_gstin": "36RUCPK1142D2ZQ",
+  "bill_number": "HAR/26-27/0602",
+  "bill_date": "2026-11-03",
+  "lines": [
+    {
+      "name": "Toor Dal",
+      "hsn": "0713",
+      "quantity": "20",
+      "unit": "kg",
+      "rate": "160.00",
+      "discount": null,
+      "amount": "3200.00",
+      "gst_rate": "5",
+      "mrp": null,
+      "expiry": null
+    },
+    {
+      "name": "Sugar",
+      "hsn": "1701",
+      "quantity": "50",
+      "unit": "kg",
+      "rate": "45.00",
+      "discount": null,
+      "amount": "2250.00",
+      "gst_rate": "5",
+      "mrp": null,
+      "expiry": null
+    },
+    {
+      "name": "Wheat Flour",
+      "hsn": "1101",
+      "quantity": "40",
+      "unit": "kg",
+      "rate": "43.00",
+      "discount": null,
+      "amount": "1720.00",
+      "gst_rate": "5",
+      "mrp": null,
+      "expiry": null
+    },
+    {
+      "name": "Mustard Oil",
+      "hsn": "1514",
+      "quantity": "36",
+      "unit": "L",
+      "rate": "120.00",
+      "discount": null,
+      "amount": "4320.00",
+      "gst_rate": "5",
+      "mrp": null,
+      "expiry": null
+    }
+  ],
+  "bill_discount": null,
+  "other_charges": null,
+  "taxable_value": "11490.00",
+  "cgst": null,
+  "sgst": null,
+  "igst": "574.50",
+  "round_off": "0.50",
+  "total": "12565.00"
+}
