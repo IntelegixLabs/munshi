@@ -4,6 +4,8 @@ Munshi is a **phone-first Progressive Web App** for Indian kirana shops, wholesa
 
 It uses **BharatGen's Patram 1.5** AI.
 
+Youtube Video Link: [https://youtu.be/ufPTDKdoU7E](https://youtu.be/ufPTDKdoU7E)
+
 ---
 ### Meaning
 
