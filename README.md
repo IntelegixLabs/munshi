@@ -177,40 +177,18 @@ docker compose exec backend python -m seeds.seed
 
 ## Screenshots
 
-> *Screenshots will be added from the* `screenshots/` *folder.*
+| Today Screen: Money Needing Your Attention | Scan & Upload a Bill | Bill Review |
+|:---:|:---:|:---:|
+| <img src="assets/screenshots/screenshot01.png" alt="Today screen" width="100%"> | <img src="assets/screenshots/screenshot04.png" alt="Scan screen" width="100%"> | <img src="assets/screenshots/screenshot05.png" alt="Bill review" width="100%"> |
 
-### Today Screen — Money Needing Your Attention
+| Bill Review: Rules Engine Results | Needs a Look: Failed Checks Highlighted | Delivery Check: Confirm Quantities |
+|:---:|:---:|:---:|
+| <img src="assets/screenshots/screenshot06.png" alt="Bill review rules results" width="100%"> | <img src="assets/screenshots/screenshot07.png" alt="Needs a look" width="100%"> | <img src="assets/screenshots/screenshot02.png" alt="Delivery check" width="100%"> |
 
-![Today screen](screenshots/today.png)
+| GSTR-2B Matching | Pay Calendar | Price Watch |
+|:---:|:---:|:---:|
+| <img src="assets/screenshots/screenshot08.png" alt="GSTR-2B matching" width="100%"> | <img src="assets/screenshots/screenshot09.png" alt="Pay calendar" width="100%"> | <img src="assets/screenshots/screenshot10.png" alt="Price watch" width="100%"> |
 
-### Scan & Upload a Bill
-
-![Scan screen](screenshots/scan.png)
-
-### Bill Review — Rules Engine Results
-
-![Bill review](screenshots/bill_review.png)
-
-### Needs a Look — Failed Checks Highlighted
-
-![Needs a look](screenshots/needs_look.png)
-
-### Delivery Check — Confirm Quantities
-
-![Delivery check](screenshots/delivery.png)
-
-### GSTR-2B Matching
-
-![GSTR-2B matching](screenshots/gstr2b.png)
-
-### Books & Exports
-
-![Books](screenshots/books.png)
-
-### Pay Calendar
-
-![Pay calendar](screenshots/pay_calendar.png)
-
-### Price Watch
-
-![Price watch](screenshots/price_watch.png)
+| More |   |   |
+|:---:|:---:|:---:|
+| <img src="assets/screenshots/screenshot13.png" alt="More menu" width="100%"> |   |   |
